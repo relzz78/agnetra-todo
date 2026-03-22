@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentra AI — Todo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808;
+    --purple: #7B2FBE;
+    --glow: #9D4EDD;
+    --light: #C77DFF;
+    --white: #F0F0F0;
+    --card: #111;
+    --border: #1f1f1f;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  h1 {
+    font-size: 20px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--glow), var(--light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .sub {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: #444;
+    letter-spacing: 1px;
+  }
+  /* PROGRESS */
+  .prog {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .bar-outer {
+    flex: 1;
+    height: 5px;
+    background: #1a1a1a;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple), var(--glow));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  .prog-txt {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--light);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  /* SECTION */
+  .sec-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin: 16px 0 8px 2px;
+  }
+  /* TASK */
+  .task {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .task:active { transform: scale(0.98); }
+  .task.done {
+    opacity: 0.55;
+    border-color: rgba(123,47,190,0.2);
+  }
+  .cb {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #2a2a2a;
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    transition: all 0.2s;
+  }
+  .task.done .cb {
+    background: var(--purple);
+    border-color: var(--purple);
+  }
+  .task-text {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .task.done .task-text {
+    text-decoration: line-through;
+    color: #555;
+  }
+  .task-note {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: #444;
+    margin-top: 2px;
+  }
+  .task.done .task-note { color: #333; }
+  /* RESET */
+  .reset-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: #333;
+    background: none;
+    border: 1px solid #1a1a1a;
+    border-radius: 4px;
+    padding: 4px 8px;
+    cursor: pointer;
+    letter-spacing: 1px;
+  }
+  .reset-btn:hover { color: #ff6b6b; border-color: #ff6b6b44; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <h1>Agentra AI ✦ Todo</h1>
+    <div class="sub">// Anthropic Partner Prep</div>
+  </div>
+  <button class="reset-btn" onclick="resetAll()">RESET</button>
+</div>
+
+<div class="prog">
+  <div class="bar-outer"><div class="bar-inner" id="bar"></div></div>
+  <div class="prog-txt" id="ptxt">0/0</div>
+</div>
+
+<div id="list"></div>
+
+<script>
+const TASKS = [
+  { sec: "✅ Sudah Done", items: [
+    { t: "Submit Anthropic Partner Portal", n: "partnerportal.anthropic.com", done: true },
+    { t: "Setup email relzz@argentraai.my.id", n: "Zoho Mail aktif", done: true },
+    { t: "Beli & setup domain argentraai.my.id", n: "DNS TXT + MX records configured", done: true },
+    { t: "Install Zoho Mail app", n: "Pantau email dari Anthropic", done: false },
+  ]},
+  { sec: "⚡ Segera (minggu ini)", items: [
+    { t: "Buat landing page argentraai.my.id", n: "Biar legit saat Anthropic review", done: false },
+    { t: "Daftar akun Anthropic Skilljar", n: "anthropic.skilljar.com — gratis", done: false },
+    { t: "Cek inbox Zoho tiap hari", n: "Tunggu reply dari Anthropic", done: false },
+  ]},
+  { sec: "📚 CCA Exam (30 hari)", items: [
+    { t: "Domain 1 — Agentic Architecture", n: "27% dari exam", done: false },
+    { t: "Domain 2 — Tool Design & MCP", n: "18% dari exam", done: false },
+    { t: "Domain 3 — Claude Code", n: "20% dari exam", done: false },
+    { t: "Domain 4 — Prompt Engineering", n: "20% dari exam", done: false },
+    { t: "Domain 5 — Context & Reliability", n: "15% dari exam", done: false },
+  ]},
+  { sec: "🚀 Build & Launch (90 hari)", items: [
+    { t: "Deploy Relzz Bot v2 + role selector", n: "Button-based Discord role system", done: false },
+    { t: "Finish relzz-ig-agent Instagram", n: "NewsAPI + CoinGecko + Meta API", done: false },
+    { t: "Onboard client pertama Agentra AI", n: "Target: SME Indonesia", done: false },
+    { t: "Ambil ujian CCA", n: "Setelah partner access approved", done: false },
+  ]},
+];
+
+let state = {};
+
+function loadState() {
+  try {
+    const s = localStorage.getItem('agentra_todo');
+    if (s) state = JSON.parse(s);
+  } catch(e) {}
+}
+
+function saveState() {
+  try { localStorage.setItem('agentra_todo', JSON.stringify(state)); } catch(e) {}
+}
+
+function getKey(si, ti) { return si + '_' + ti; }
+
+function isDone(si, ti, defaultVal) {
+  const k = getKey(si, ti);
+  return k in state ? state[k] : defaultVal;
+}
+
+function toggle(si, ti) {
+  const k = getKey(si, ti);
+  state[k] = !isDone(si, ti, TASKS[si].items[ti].done);
+  saveState();
+  render();
+}
+
+function resetAll() {
+  if (confirm('Reset semua progress?')) {
+    state = {};
+    saveState();
+    render();
+  }
+}
+
+function render() {
+  const list = document.getElementById('list');
+  let html = '';
+  let total = 0, done = 0;
+
+  TASKS.forEach((sec, si) => {
+    html += `<div class="sec-label">${sec.sec}</div>`;
+    sec.items.forEach((item, ti) => {
+      const d = isDone(si, ti, item.done);
+      if (d) done++;
+      total++;
+      html += `
+        <div class="task ${d ? 'done' : ''}" onclick="toggle(${si},${ti})">
+          <div class="cb">${d ? '✓' : ''}</div>
+          <div>
+            <div class="task-text">${item.t}</div>
+            <div class="task-note">${item.n}</div>
+          </div>
+        </div>`;
+    });
+  });
+
+  list.innerHTML = html;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('bar').style.width = pct + '%';
+  document.getElementById('ptxt').textContent = done + '/' + total;
+}
+
+loadState();
+render();
+</script>
+</body>
+</html>
